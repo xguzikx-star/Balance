@@ -6,10 +6,10 @@ export const NATURE = { need: 'Niezbędny', plan: 'Zaplanowany', impulse: 'Impul
 export const DEFAULTS = {
   id: 'settings', ready: false, theme: 'dark', cycle: 1, savePlan: 0, warn: [80, 100], roundView: false, partner: '',
   opt: { daily: false, nature: false, rate: false, afford: false, shared: true },
-  home: ['split', 'month', 'forecast', 'daily', 'advice', 'payments', 'structure', 'goals', 'shared', 'recent'], homeOff: [],
+  home: ['split', 'month', 'goals', 'saved', 'payments', 'shared', 'daily', 'forecast', 'advice', 'structure', 'recent'], homeOff: [],
   alerts: { budget: true, pace: true, due: true, price: true, big: true, goal: true, shop: true, dup: true, backup: true }, backup: null, lock: null, rules: {}
 };
-export const cat = (S, id) => S.catMap.get(id) || { id: 'x', name: 'Bez kategorii', icon: 'dots-three', color: '#8d7f88', subs: [] };
+export const cat = (S, id) => S.catMap.get(id) || { id: 'x', name: 'Bez kategorii', icon: 'dots-three', color: '#b9bfd2', subs: [] };
 export const wallet = (S, id) => S.wallets.find(w => w.id === id) || { id: '', name: 'Usunięty portfel', type: 'other' };
 export const isSave = (S, id) => wallet(S, id).type === 'save';
 

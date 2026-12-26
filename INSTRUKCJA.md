@@ -1,4 +1,4 @@
-# BALANCE. 1.1.0
+# BALANCE. 1.2.0
 
 Osobisty asystent finansowy na iPhone'a. Działa bez konta, bez serwera i po instalacji także bez internetu.
 
@@ -64,4 +64,4 @@ Budżet dzienny, charakter wydatków, ocena zakupów i pytanie „Czy mogę sobi
 | `js/backup.js` | kopie JSON, szyfrowanie, CSV |
 | `sw.js` | praca bez internetu i aktualizacje |
 
-Odczyt paragonów korzysta z programu Tesseract (licencja w folderze `ocr`), kroju Jost i ikon Phosphor.
+Odczyt paragonów korzysta z programu Tesseract (licencja w folderze `ocr`), kroju Figtree i ikon Phosphor.
