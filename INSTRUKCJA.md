@@ -1,11 +1,11 @@
-# BALANCE. 1.4.0
+# BALANCE. 1.5.0
 
 Osobisty asystent finansowy na iPhone'a. Działa bez konta, bez serwera i po instalacji także bez internetu.
 
 ## Wdrożenie na GitHub Pages
 
 1. Utwórz na GitHubie publiczne repozytorium, na przykład `balance`.
-2. Wgraj do niego całą zawartość paczki z zachowaniem folderów `css`, `fonts`, `icons`, `js` i `ocr`.
+2. Wgraj do niego całą zawartość paczki z zachowaniem folderów `css`, `fonts`, `icons`, `img`, `js`, `ocr` i `pdf`.
 3. Wejdź w Settings, potem Pages. Jako źródło wybierz gałąź `main` i folder `/ (root)`.
 4. Po kilku minutach aplikacja będzie dostępna pod adresem `https://nazwa-konta.github.io/balance/`.
 
@@ -16,6 +16,14 @@ W repozytorium jest tylko kod. Transakcje i salda nigdy tam nie trafiają.
 1. Otwórz adres aplikacji w Safari.
 2. Dotknij ikony udostępniania i wybierz „Do ekranu początkowego”.
 3. Otwórz aplikację z ikony i dopiero wtedy wpisz swoje dane. Safari i zainstalowana aplikacja mają osobne dane.
+
+## Historia z banku
+
+1. Pobierz w banku historię konta jako CSV lub PDF.
+2. W aplikacji otwórz Transakcje i dotknij ikony pliku ze strzałką.
+3. Wybierz konto i plik, sprawdź listę i saldo, a potem zapisz.
+
+Aplikacja porównuje pozycje z wpisami ręcznymi, wcześniejszymi plikami, przelewami i płatnościami cyklicznymi. Gdy nie ma pewności, pyta. Plik jest odczytywany tylko w telefonie. Skany PDF i pliki Excela nie są obsługiwane.
 
 ## Kopia zapasowa
 
