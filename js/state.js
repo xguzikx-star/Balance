@@ -22,11 +22,14 @@ export const seedCats = () => [
   c('subskrypcje', 'Subskrypcje', 'repeat', 8, []),
   c('inne', 'Pozostałe wydatki', 'dots-three', 11, [])
 ].map((x, i) => ({ ...x, pos: i }));
+export const loanCat = pos => ({ id: 'kredyt', name: 'Kredyt', icon: 'bank', color: COLORS[6], subs: [], off: false, pos });
 export const seedWallets = () => [{ id: 'main', name: 'Konto główne', type: 'main', start: 0, pos: 0 }, { id: 'cash', name: 'Gotówka', type: 'cash', start: 0, pos: 1 }, { id: 'save', name: 'Konto oszczędnościowe', type: 'save', start: 0, pos: 2 }];
 
 export const S = { tx: [], wallets: [], cats: [], budgets: [], goals: [], recurring: [], shopping: [], meta: [], set: structuredClone(DEFAULTS), alerts: { id: 'alerts', read: {}, off: {} }, catMap: new Map(), _paid: null, rev: 0, demo: false };
 const OLDHOME = 'split,month,forecast,daily,advice,payments,structure,goals,shared,recent';
-const merge = s => ({ ...structuredClone(DEFAULTS), ...s, opt: { ...DEFAULTS.opt, ...(s?.opt) }, alerts: { ...DEFAULTS.alerts, ...(s?.alerts) }, home: [...new Set([...((s?.home || []).join() === OLDHOME ? [] : s?.home || []).filter(x => DEFAULTS.home.includes(x)), ...DEFAULTS.home])] });
+/* nowe karty trafiają na swoje domyślne miejsce, a kolejność ustawiona przez użytkowniczkę zostaje */
+const order = h => { const o = h.filter(x => DEFAULTS.home.includes(x)); if (!o.length) return [...DEFAULTS.home]; DEFAULTS.home.forEach((k, i) => { if (!o.includes(k)) o.splice(i, 0, k); }); return o; };
+const merge = s => ({ ...structuredClone(DEFAULTS), ...s, opt: { ...DEFAULTS.opt, ...(s?.opt) }, alerts: { ...DEFAULTS.alerts, ...(s?.alerts) }, home: order((s?.home || []).join() === OLDHOME ? [] : s?.home || []) });
 const derive = () => {
   S.rev++; S._paid = null; S.catMap = new Map(S.cats.map(x => [x.id, x]));
   S.cats.sort((a, b) => a.pos - b.pos); S.wallets.sort((a, b) => a.pos - b.pos);

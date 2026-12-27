@@ -55,7 +55,7 @@ Object.assign(A, { anFil() { UI.P.f = !UI.P.f; A.pset({ k: '_', v: 1 }); }, anOp
 
 /* ---------- asystent ---------- */
 UI.views.as = q => {
-  const Q = AS.QUESTIONS.filter(x => x[0] !== 'afford' || S.set.opt.afford);
+  const Q = AS.QUESTIONS.filter(x => (x[0] !== 'afford' || S.set.opt.afford) && (x[0] !== 'acc' || C.billAcc(S).length));
   if (q && q !== 'ai') { const x = AS.QUESTIONS.find(y => y[0] === q), a = AS.answer(S, q); return head('Asystent') + `<h2 class="qh">${x[1]}</h2><p class="lead">${a.lead}</p>` + (a.rows?.length ? `<div class="card">${kv(a.rows.map(r => [esc(r[0]), r[1]]))}</div>` : '') + (a.recs || []).map((r, i) => recCard(r, i === 0)).join('') + (a.note ? `<p class="mut">${a.note}</p>` : ''); }
   const r = AS.advice(S), bad = r.filter(x => x.sev >= 2).length;
   return head('Asystent') + `<p class="lead">${!S.tx.length ? 'Zapisz pierwsze transakcje, a zacznę je analizować.' : bad ? `Widzę ${bad} ${pl(bad, 'sprawę wymagającą', 'sprawy wymagające', 'spraw wymagających')} uwagi.` : r.length ? 'Nic nie wymaga pilnej reakcji. Mam kilka spostrzeżeń.' : 'Nie widzę teraz nic, co wymagałoby zmiany.'}</p>` + `<div class="card ls">${Q.map(([k, n]) => `<button class="row" data-a="${k === 'afford' ? 'afford' : 'qa'}" data-v="${k}"><span class="g">${n}</span>${ic('caret-right')}</button>`).join('')}</div>` + (r.length ? `<h2 class="sec">Rekomendacje</h2>${r.map(x => recCard(x)).join('')}` : '') +

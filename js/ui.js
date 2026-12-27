@@ -83,7 +83,7 @@ export async function copy(txt) { try { await navigator.clipboard.writeText(txt)
 /* ---------- zdarzenia ---------- */
 Object.assign(A, {
   go(d) { go(d.v, d.g || null); }, back: goBack, close,
-  goto(d) { const [v, a] = d.v.split(':'); close(); if (v === 'tx') return A.edit({ id: a }); if (v === 'cat') { go('tx'); UI.P.cat = a; return render(); } if (v === 'sim') return go('sim'); go({ an: 'an', budgets: 'budgets', goals: 'goals', rec: 'rec', cal: 'cal', shop: 'shop', set: 'set' }[v] || 'home'); },
+  goto(d) { const [v, a] = d.v.split(':'); close(); if (v === 'tx') return A.edit({ id: a }); if (v === 'cat') { go('tx'); UI.P.cat = a; return render(); } if (v === 'sim') return go('sim'); if (v === 'wal') return go('wal', a); go({ an: 'an', budgets: 'budgets', goals: 'goals', rec: 'rec', cal: 'cal', shop: 'shop', set: 'set' }[v] || 'home'); },
   set(d) { X.F[d.k] = d.v; X.after?.(d.k); draw(); }, tog(d) { X.F[d.k] = !X.F[d.k]; draw(); },
   pset(d) { UI.P[d.k] = d.v; const y = scrollY; render(); scrollTo(0, y); }
 });

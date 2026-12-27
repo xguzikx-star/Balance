@@ -6,11 +6,15 @@ export const NATURE = { need: 'Niezbędny', plan: 'Zaplanowany', impulse: 'Impul
 export const DEFAULTS = {
   id: 'settings', ready: false, theme: 'dark', cycle: 1, savePlan: 0, warn: [80, 100], roundView: false, partner: '',
   opt: { daily: false, nature: false, rate: false, afford: false, shared: true },
-  home: ['split', 'month', 'goals', 'saved', 'payments', 'shared', 'daily', 'forecast', 'advice', 'structure', 'recent'], homeOff: [],
+  home: ['split', 'acc', 'month', 'goals', 'saved', 'payments', 'shared', 'daily', 'forecast', 'advice', 'structure', 'recent'], homeOff: [],
   alerts: { budget: true, pace: true, due: true, price: true, big: true, goal: true, shop: true, dup: true, backup: true }, backup: null, lock: null, rules: {}
 };
 export const cat = (S, id) => S.catMap.get(id) || { id: 'x', name: 'Bez kategorii', icon: 'dots-three', color: '#b9bfd2', subs: [] };
 export const wallet = (S, id) => S.wallets.find(w => w.id === id) || { id: '', name: 'Usunięty portfel', type: 'other' };
+/* konto na raty i opłaty (typ 'bills'): pieniądze na nim nie są wolne, bo czekają na płatności */
+export const primary = S => S.wallets.find(w => !w.off && w.type === 'main') || S.wallets.find(w => !w.off && w.type !== 'save') || S.wallets[0];
+export const billAcc = S => S.wallets.filter(w => !w.off && w.type === 'bills');
+export const recW = (S, r) => S.wallets.some(w => w.id === r.wallet) ? r.wallet : primary(S)?.id;
 export const isSave = (S, id) => wallet(S, id).type === 'save';
 
 /* ---------- skutki transakcji ---------- */
@@ -82,14 +86,31 @@ export const yearly = r => Math.round(share(priceAt(r, today()), r.pct ?? 100) *
 export const active = r => r.freq !== 'once' && (!r.end || r.end >= today());
 export const payOut = x => (x.r.payer || 'me') === 'me' ? x.amt : 0;            // ile realnie zejdzie z portfela
 
+/* czy na koncie wystarczy na zaplanowane płatności: przebieg salda dzień po dniu, łącznie z regularnymi przelewami */
+export function cover(S, w, to = addD(today(), 31)) {
+  const t = today(), bal = balance(S, w), ev = [];
+  for (const x of open(S, to)) { const from = recW(S, x.r) === w.id, d = x.date < t ? t : x.date; if (x.r.kind === 'out') { if (from && payOut(x)) ev.push({ d, v: -x.amt, x }); } else if (x.r.kind === 'in') { if (from) ev.push({ d, v: x.amt, x }); } else { if (from) ev.push({ d, v: -x.amt, x }); if (x.r.wallet2 === w.id) ev.push({ d, v: x.amt, x }); } }
+  ev.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : b.v - a.v);
+  let v = bal, min = bal, hit = null; for (const e of ev) { v += e.v; if (v < 0 && !hit) hit = e; min = Math.min(min, v); }
+  return { bal, end: v, miss: Math.max(0, -min), date: hit?.d || (bal < 0 ? t : null), hit: hit?.x, to, outs: ev.filter(e => e.v < 0).map(e => e.x), outSum: -sum(ev.filter(e => e.v < 0), e => e.v), inSum: sum(ev.filter(e => e.v > 0), e => e.v) };
+}
+/* rata kredytu: ile rat zostało i ile razem trzeba jeszcze zapłacić (tylko gdy znana jest data ostatniej raty) */
+export function loan(S, r) {
+  const L = r.end ? occ(r, addD(today(), -120), r.end).filter(d => !paidSet(S).has(r.id + '|' + d)) : null;
+  return { amt: priceAt(r, today()), n: L ? L.length : null, sum: L ? sum(L, d => priceAt(r, d)) : null, last: L?.at(-1) || null, next: open(S, addD(today(), 400)).find(x => x.r.id === r.id) || null };
+}
+
 /* ---------- podział dostępnych pieniędzy ---------- */
 export function split(S) {
   const t = today(), s = cyS(S, t), e = cyE(S, t), have = funds(S);
   const pay = planned(S, addD(t, 1), addD(t, 62), 'in').find(x => x.st === 'next'), to = pay ? addD(pay.date, -1) : e;
-  const bills = open(S, to, 'out'), reserved = sum(bills, payOut);
+  const bills = open(S, to, 'out'), acc = billAcc(S), own = new Set(acc.map(w => w.id));
+  /* rachunki z konta na raty pokrywa jego saldo; z reszty pieniędzy trzeba zarezerwować tylko to, czego tam brakuje */
+  let aside = 0, miss = 0; for (const w of acc) { const b = Math.max(0, balance(S, w)); aside += b; miss += Math.max(0, sum(bills.filter(x => recW(S, x.r) === w.id), payOut) - b); }
+  const reserved = sum(bills.filter(x => !own.has(recW(S, x.r))), payOut) + miss;
   const T = totals(between(S, s, t)), planLeft = Math.max(0, S.set.savePlan - Math.max(0, T.save));
   const shop = sum(S.shopping.filter(x => x.status === 'ok' && (!x.when || x.when <= to)), x => x.price);
-  return { have, reserved, bills, planLeft, shop, safe: have - reserved - planLeft - shop, to, days: diff(t, to) + 1, s, e, T };
+  return { have, aside, miss, reserved, bills, planLeft, shop, safe: have - aside - reserved - planLeft - shop, to, days: diff(t, to) + 1, s, e, T };
 }
 
 /* ---------- budżety ---------- */
