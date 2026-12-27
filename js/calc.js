@@ -105,12 +105,13 @@ export function split(S) {
   const t = today(), s = cyS(S, t), e = cyE(S, t), have = funds(S);
   const pay = planned(S, addD(t, 1), addD(t, 62), 'in').find(x => x.st === 'next'), to = pay ? addD(pay.date, -1) : e;
   const bills = open(S, to, 'out'), acc = billAcc(S), own = new Set(acc.map(w => w.id));
-  /* rachunki z konta na raty pokrywa jego saldo; z reszty pieniędzy trzeba zarezerwować tylko to, czego tam brakuje */
-  let aside = 0, miss = 0; for (const w of acc) { const b = Math.max(0, balance(S, w)); aside += b; miss += Math.max(0, sum(bills.filter(x => recW(S, x.r) === w.id), payOut) - b); }
-  const reserved = sum(bills.filter(x => !own.has(recW(S, x.r))), payOut) + miss;
+  /* rachunki z konta na raty pokrywa jego saldo; z reszty pieniędzy rezerwowany jest zaplanowany przelew albo brakująca kwota, jeśli jest wyższa */
+  let aside = 0, miss = 0, top = 0; for (const w of acc) { const b = Math.max(0, balance(S, w)); aside += b; const m = Math.max(0, sum(bills.filter(x => recW(S, x.r) === w.id), payOut) - b); miss += m; top += Math.max(m, sum(open(S, to, 'transfer').filter(x => x.r.wallet2 === w.id && !own.has(recW(S, x.r))), x => x.amt)); }
+  const reserved = sum(bills.filter(x => !own.has(recW(S, x.r))), payOut) + top;
   const T = totals(between(S, s, t)), planLeft = Math.max(0, S.set.savePlan - Math.max(0, T.save));
   const shop = sum(S.shopping.filter(x => x.status === 'ok' && (!x.when || x.when <= to)), x => x.price);
-  return { have, aside, miss, reserved, bills, planLeft, shop, safe: have - aside - reserved - planLeft - shop, to, days: diff(t, to) + 1, s, e, T };
+  const main = primary(S), bal = main ? balance(S, main) : 0, bill = sum(bills.filter(x => !own.has(recW(S, x.r))), payOut);
+  return { have, main, bal, bill, free: bal - bill - top - planLeft - shop, aside, miss, top, reserved, bills, planLeft, shop, safe: have - aside - reserved - planLeft - shop, to, days: diff(t, to) + 1, s, e, T };
 }
 
 /* ---------- budżety ---------- */
