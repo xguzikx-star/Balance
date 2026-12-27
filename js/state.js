@@ -7,9 +7,11 @@ export const COLORS = ['#8fd4f0', '#ffb877', '#6fd6b0', '#ff8f7a', '#f59ab5', '#
 const OLD = [['#6f8fd6', '#c4923f', '#2ea38a', '#d17a4e', '#d9708f', '#8fae4f', '#9a8fb8', '#a678d0', '#7d93a8', '#e0a3b4', '#4fa9bd', '#8d7f88'], ['#14805f', '#c08a2e', '#3f6fb0', '#c0573f', '#8a5aa8', '#5f9a3a', '#83a99b', '#a8677f', '#5d7480', '#c6a46b', '#2e8a99', '#7c8783']];
 export const ICONS = ['house-line', 'shopping-cart', 'fork-knife', 'coffee', 'tram', 'car', 'gas-pump', 'heartbeat', 'pill', 'flower-lotus', 't-shirt', 'paw-print', 'film-slate', 'book-open', 'airplane-tilt', 'gift', 'graduation-cap', 'repeat', 'device-mobile', 'laptop', 'armchair', 'wrench', 'baby', 'barbell', 'music-notes', 'camera', 'palette', 'umbrella', 'piggy-bank', 'shield-check', 'wallet', 'money', 'bank', 'briefcase', 'star', 'dots-three'];
 const c = (id, name, icon, col, subs) => ({ id, name, icon, color: COLORS[col], subs, off: false });
+const EAT = ['Restauracje', 'Jedzenie na wynos', 'Kawa i przekąski'];
 export const seedCats = () => [
   c('dom', 'Dom i mieszkanie', 'house-line', 0, ['Czynsz', 'Prąd', 'Gaz', 'Woda', 'Internet', 'Wyposażenie', 'Remonty']),
-  c('zywnosc', 'Żywność', 'shopping-cart', 1, ['Zakupy spożywcze', 'Restauracje', 'Jedzenie na wynos', 'Kawa i przekąski']),
+  c('zywnosc', 'Żywność', 'shopping-cart', 1, ['Zakupy spożywcze']),
+  c('miasto', 'Jedzenie na mieście', 'fork-knife', 3, EAT),
   c('transport', 'Transport', 'tram', 2, ['Paliwo', 'Komunikacja miejska', 'Parkingi', 'Taksówki', 'Samochód']),
   c('zdrowie', 'Zdrowie', 'heartbeat', 3, ['Lekarze', 'Badania', 'Leki', 'Stomatologia']),
   c('uroda', 'Uroda i pielęgnacja', 'flower-lotus', 4, ['Kosmetyki', 'Fryzjer', 'Zabiegi', 'Pielęgnacja']),
@@ -38,6 +40,19 @@ const derive = () => {
 export async function load(demo) {
   await DB.open(demo); S.demo = !!demo; const d = await DB.loadAll(); DB.STORES.forEach(k => S[k] = d[k]);
   if (!S.cats.length) { const o = [...seedCats().map(x => ['cats', x]), ...seedWallets().map(x => ['wallets', x])]; o.forEach(([k, v]) => S[k].push(v)); await DB.write(o); }
+  /* od wersji 1.5.1 jedzenie na mieście jest osobną kategorią; jednorazowo przenosi tam dawne podkategorie żywności */
+  if (!S.meta.some(m => m.id === 'mig' && m.miasto)) {
+    const o = [], f = S.cats.find(x => x.id === 'zywnosc'), eat = x => x.cat === 'zywnosc' && EAT.includes(x.sub);
+    if (f && !S.cats.some(x => x.id === 'miasto' || /^jedzenie na mie/i.test(x.name))) {
+      const set = (k, v) => { const i = S[k].findIndex(x => x.id === v.id); if (i < 0) S[k].push(v); else S[k][i] = v; o.push([k, v]); }, mv = x => eat(x) ? { ...x, cat: 'miasto' } : x;
+      set('cats', { ...seedCats().find(x => x.id === 'miasto'), pos: f.pos + .5 }); set('cats', { ...f, subs: f.subs.filter(x => !EAT.includes(x)) });
+      for (const t of [...S.tx]) if (eat(t) || t.splits?.some(eat)) set('tx', { ...mv(t), splits: t.splits ? t.splits.map(mv) : t.splits });
+      for (const r of [...S.recurring]) if (eat(r)) set('recurring', mv(r));
+      for (const b of [...S.budgets]) if (b.cats?.includes('zywnosc')) set('budgets', { ...b, cats: [...b.cats, 'miasto'] });   // budżet na żywność liczy to samo co wcześniej
+      const s = S.meta.find(m => m.id === 'settings'); if (s?.rules) set('meta', { ...s, rules: Object.fromEntries(Object.entries(s.rules).map(([k, v]) => [k, mv(v)])) });
+    }
+    const m = { id: 'mig', miasto: 1 }; S.meta.push(m); o.push(['meta', m]); await DB.write(o);
+  }
   /* kolory z wcześniejszych wersji wyglądu zamieniane są na obecne */
   const fix = []; for (const k of ['cats', 'goals']) S[k].forEach((x, i) => { for (const o of OLD) { const n = o.indexOf(x.color); if (n >= 0) { S[k][i] = { ...x, color: COLORS[n] }; fix.push([k, S[k][i]]); break; } } }); if (fix.length) await DB.write(fix);
   derive();

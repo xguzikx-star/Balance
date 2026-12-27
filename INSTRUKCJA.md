@@ -1,4 +1,4 @@
-# BALANCE. 1.5.0
+# BALANCE. 1.5.1
 
 Osobisty asystent finansowy na iPhone'a. Działa bez konta, bez serwera i po instalacji także bez internetu.
 
