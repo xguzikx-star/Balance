@@ -150,7 +150,10 @@ export function kind(S, w, r) {
   if (/oszczedn|lokat|skarbonk/.test(p) && by('save')) return 't:' + by('save');
   if (/przelew wlasny|wewnetrzny|miedzy (swoimi )?(kontami|rachunkami)|na (swoj|wlasny) rachunek/.test(p)) { const x = out ? by('bills') || by('main') || by('save') : main && main.id !== w.id ? main.id : by('save') || by('bills'); if (x) return 't:' + x; }
   if (!out && w.type === 'bills' && main && !/zwrot/.test(p)) return 't:' + main.id;
-  if (!out) return /zwrot|refund|storno/.test(p) ? 'ref' : 'in';
+  if (!out) {                                               // „zwrot” ze sklepu to zwrot zakupu, a od osoby prywatnej najpewniej rozliczenie z partnerem
+    if (!/zwrot|refund|storno|oddaje|oddaj/.test(p)) return 'in'; if (/podat|urzad|nadplat/.test(p)) return 'in';
+    return SHOPS.some(x => x[0].test(p)) || /refund|storno|zwrot (zakup|towar|srodk|plat|transakc|kart|na kart|za zamow|zamow)/.test(p) || !S.set.opt.shared ? 'ref' : 'set';
+  }
   if (w.type === 'bills' && /rata|kredyt|pozyczk/.test(p) && S.cats.some(c => c.id === 'kredyt')) return 'c:kredyt';
   return g ? 'c:' + g.cat : '';
 }
