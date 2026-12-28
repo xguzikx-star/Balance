@@ -3,7 +3,7 @@ import { today, addD, addM, dt, mdate, esc, zl, inp, parseAmt, pl, dRel, dFull, 
 import { S, commit, put, del, saveSet, load, replace, dump, COLORS, seedCats, seedWallets } from './state.js';
 import * as DB from './db.js'; import { accOps } from './views-mod.js'; import * as C from './calc.js'; import * as BK from './backup.js'; import { demoData } from './demo.js'; import { pickI } from './views-mod.js';
 import { UI, X, A, $, ic, go, render, head, btnI, fld, area, sel, seg, chips, tog, btns, opts, card, kv, empty, catI, open, close, draw, sh, ask, toast, ok, need, give, PREVIEW } from './ui.js';
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 export const theme = () => { const t = S.set.theme, r = document.documentElement; if (t === 'auto') delete r.dataset.theme; else r.dataset.theme = t; };
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { return null; } };   // tylko: który tryb otworzyć
 export const isDemo = () => pref('balance-mode') === 'demo';

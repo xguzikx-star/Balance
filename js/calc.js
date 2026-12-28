@@ -35,6 +35,13 @@ export const effect = (t, w) => {
 export const balance = (S, w, at = today()) => w.start + sum(S.tx, t => t.date <= at ? effect(t, w.id) : 0);
 export const funds = (S, at) => sum(S.wallets.filter(w => w.type !== 'save'), w => balance(S, w, at));
 export const savings = (S, at) => sum(S.wallets.filter(w => w.type === 'save'), w => balance(S, w, at));
+/* rozliczenie z partnerem w częściach: ile on ma oddać, ile ja mam oddać i ile oddał ponad to, co wynika z zapisanych wspólnych wydatków */
+export const settle = S => {
+  const back = sum(S.tx, t => t.type === 'settle' && t.dir === 'in' ? t.amt : 0), base = partner(S) + back;   // base: stan przed uwzględnieniem jego zwrotów
+  return { owes: Math.max(0, base - back), debt: Math.max(0, -base), extra: Math.max(0, back - Math.max(0, base)), back };
+};
+/* zwrot od partnera przypisany do wydatków: w każdym z nich moja część maleje proporcjonalnie do kwoty */
+export const cover2 = (E, ret) => { const A = alloc(ret, E.map(t => t.amt)); return E.map((t, i) => ({ ...t, pct: (t.amt - A[i]) / t.amt * 100 })); };
 export const partner = S => sum(S.tx, t => { const me = (t.payer || 'me') === 'me', m = mine(t); return t.type === 'out' ? (me ? t.amt - m : -m) : t.type === 'refund' ? (me ? m - t.amt : m) : t.type === 'settle' ? (t.dir === 'in' ? -t.amt : t.amt) : 0; });
 
 /* ---------- okresy ---------- */

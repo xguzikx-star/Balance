@@ -9,9 +9,11 @@ const D = [
   ['ubrania', '', 'zara|h&m|reserved|mohito|zalando|ccc|deichmann|vinted|buty|sukienk|spodnie|ubrani|sinsay|decathlon'], ['dom', 'Wyposażenie', 'ikea|pepco|jysk|action|homla|leroy|castorama|obi\\b'], ['dom', 'Czynsz', 'czynsz'], ['dom', 'Prąd', 'prad|tauron|enea|energa|pge'], ['dom', 'Gaz', 'gaz\\b|pgnig'], ['dom', 'Internet', 'internet|orange|play\\b|t-mobile|plus gsm'], ['dom', 'Woda', 'woda\\b|wodociag'],
   ['zwierzeta', 'Karma', 'karma|zooplus|maxi zoo|kakadu|zwirek'], ['zwierzeta', 'Weterynarz', 'weterynarz'], ['subskrypcje', '', 'netflix|spotify|hbo|\\bmax\\b|disney|youtube|icloud|apple|chatgpt|claude|audible|legimi|storytel|canva'], ['rozrywka', 'Książki', 'empik|ksiazk|swiat ksiazki|bonito'], ['rozrywka', 'Kultura', 'kino|teatr|muzeum|koncert|multikino|helios|cinema'], ['rozrywka', 'Elektronika', 'media ?expert|rtv|x-kom|media ?markt|morele'], ['prezenty', '', 'prezent|kwiaty|kwiaciarni'], ['podroze', '', 'booking|airbnb|hotel|ryanair|wizz|\\blot\\b|nocleg'], ['edukacja', '', 'kurs|szkoleni|udemy|studia']
 ].map(([c, s, r]) => [c, s, new RegExp('(^|[^a-z])(' + r + ')')]);
+/* sklepy, w których kupuje się wszystko: kategoria nie jest zapamiętywana, wybiera się ją za każdym razem */
+export const MIX = /allegro|amazon|amzn|temu\b|aliexpress|\bolx\b|ebay|\berli\b/;
 export function guess(S, text) {
   const p = plain(text); if (!p) return null;
-  const R = S.set.rules || {}, own = R[p] || Object.entries(R).filter(([k]) => k.length > 2 && (' ' + p + ' ').includes(' ' + k + ' ')).map(x => x[1])[0];
+  const R = MIX.test(p) ? {} : S.set.rules || {}, own = R[p] || Object.entries(R).filter(([k]) => k.length > 2 && (' ' + p + ' ').includes(' ' + k + ' ')).map(x => x[1])[0];
   if (own && cat(S, own.cat).id !== 'x') return { cat: own.cat, sub: own.sub || '', own: true };
   const d = D.find(x => x[2].test(p)); return d && S.catMap.has(d[0]) ? { cat: d[0], sub: C2(S, d) } : null;
 }

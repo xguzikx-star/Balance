@@ -144,6 +144,7 @@ export function kind(S, w, r) {
   if (out && /bankomat|wyplata gotowki|wyplata w bankomacie|\batm\b/.test(p) && by('cash')) return 't:' + by('cash');
   if (out && g?.own) return 'c:' + g.cat;
   if (S.set.partner && S.set.opt.shared && plain(S.set.partner).length > 2 && p.includes(plain(S.set.partner))) return 'set';
+  if (S.set.opt.shared && r.shop && (S.set.people || []).includes(plain(r.shop))) return 'set';   // osoba, którą wcześniej wskazano jako partnera
   if (/odsetki/.test(p) && !out) return 'in';
   if (w.type === 'save' && main) return 't:' + main.id;
   if (/oszczedn|lokat|skarbonk/.test(p) && by('save')) return 't:' + by('save');
