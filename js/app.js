@@ -11,7 +11,7 @@ async function start() {
   try { await load(isDemo()); } catch (e) { $('#m').innerHTML = '<div class="card"><h2>Nie udało się otworzyć bazy danych</h2><p>Zamknij wszystkie karty z aplikacją i otwórz ją ponownie. Dane nie zostały zmienione.</p></div>'; console.error(e); return; }
   view.round = S.set.roundView; view.hide = !!S.set.hideAmt; theme(); if (!S.set.ready && !S.demo) go('start'); else render(); lock();
   if (DB.isMemory()) toast('Przeglądarka nie pozwala zapisywać danych. Po zamknięciu wszystko zniknie.');
-  $('#fo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) onPhoto(f); }; $('#fi').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) onStmt(f); }; $('#fb').onchange = e => { const f = e.target.files[0]; e.target.value = ''; onBackup(f); };
+  $('#fo').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length > 1) A.impShots(f); else if (f[0]) onPhoto(f[0]); }; $('#fi').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) onStmt(f); }; $('#fb').onchange = e => { const f = e.target.files[0]; e.target.value = ''; onBackup(f); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { hid = Date.now(); return; } if (hid && Date.now() - hid > 60000) lock(); if (today() !== day) { day = today(); if (!X.sheet) render(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pin') A.unlock(); });
   if (PREVIEW) { try { const s = await window.claude?.use?.('sample'); if (s) { UI.ai = s; if (UI.view === 'as') render(); } } catch { /* brak integracji */ } }

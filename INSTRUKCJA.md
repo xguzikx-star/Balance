@@ -1,4 +1,4 @@
-# BALANCE. 1.5.1
+# BALANCE. 1.6.0
 
 Osobisty asystent finansowy na iPhone'a. Działa bez konta, bez serwera i po instalacji także bez internetu.
 
@@ -23,7 +23,9 @@ W repozytorium jest tylko kod. Transakcje i salda nigdy tam nie trafiają.
 2. W aplikacji otwórz Transakcje i dotknij ikony pliku ze strzałką.
 3. Wybierz konto i plik, sprawdź listę i saldo, a potem zapisz.
 
-Aplikacja porównuje pozycje z wpisami ręcznymi, wcześniejszymi plikami, przelewami i płatnościami cyklicznymi. Gdy nie ma pewności, pyta. Plik jest odczytywany tylko w telefonie. Skany PDF i pliki Excela nie są obsługiwane.
+Aplikacja porównuje pozycje z wpisami ręcznymi, wcześniejszymi plikami, przelewami i płatnościami cyklicznymi. Gdy nie ma pewności, pyta. Możesz też wczytać zrzuty ekranu z listą transakcji, także kilka naraz. Odczyt ze zdjęcia bywa mniej dokładny, dlatego każdą pozycję można poprawić przed zapisaniem.
+
+Wszystko jest odczytywane tylko w telefonie. Skany PDF i pliki Excela nie są obsługiwane.
 
 ## Kopia zapasowa
 

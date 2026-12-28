@@ -1,6 +1,6 @@
 // Szybkie wpisywanie tekstem i odczyt paragonów. Wszystko działa lokalnie, w telefonie.
 import { plain, today, addD, ds, dt, isDate, wday, parseAmt } from './core.js';
-import { cat } from './calc.js';
+import { cat } from './calc.js'; import { lines, shotRows } from './shot.js';
 
 const D = [
   ['zywnosc', 'Zakupy spożywcze', 'biedronka|lidl|zabka|auchan|carrefour|kaufland|aldi|dino|lewiatan|stokrotka|netto|delikatesy|spolem|warzyw|piekarni|spozyw|zakupy|frisco'], ['miasto', 'Kawa i przekąski', 'kawa|kawiarnia|cafe|caffe|coffee|espresso|starbucks|costa|cukierni|lody|przekask|ciastk'], ['miasto', 'Jedzenie na wynos', 'pyszne|glovo|uber ?eats|wolt|na wynos|kebab|mcdonald|kfc|burger|subway|pasibus|popeyes|north fish'], ['miasto', 'Restauracje', 'na miescie|restaurac|ramen|pierogarni|bar mleczny|pizz|sushi|obiad|lunch|kolacja|bistro|knajp'],
@@ -46,8 +46,19 @@ export function receipt(txt) {
   let m = txt.match(/(20\d\d)[-./](\d\d)[-./](\d\d)/), d = m && `${m[1]}-${m[2]}-${m[3]}`; if (!d && (m = txt.match(/(\d\d)[-./](\d\d)[-./](20\d\d)/))) d = `${m[3]}-${m[2]}-${m[1]}`; if (d && isDate(d) && d <= today() && d > addD(today(), -366)) o.date = d;
   const q = plain(txt), s = SH.find(x => new RegExp(x[0]).test(q)); if (s) o.shop = s[1]; return o;
 }
+/* pełny odczyt obrazu: tekst oraz położenie słów (potrzebne przy listach transakcji) */
+export async function look(file, list) {
+  const w = await load(), b = await createImageBitmap(file), long = b.height / b.width > 1.6 || b.width > b.height, want = list || long ? Math.max(b.width, Math.min(1500, b.width * 2)) : b.width, k = Math.min(want / b.width, list || long ? Math.sqrt(9e6 / (b.width * b.height)) : 2000 / Math.max(b.width, b.height), list || long ? 9 : 1), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); b.close?.(); const d = x.getImageData(0, 0, c.width, c.height), p = d.data, col = new Uint8ClampedArray(p); let s = 0;
+  for (let i = 0; i < p.length; i += 4) { const g = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; s += g; p[i] = p[i + 1] = p[i + 2] = g; } if (s / (p.length / 4) < 110) for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = 255 - p[i];   // ciemny motyw
+  x.putImageData(d, 0, 0); const go = async m => { await w.setParameters({ tessedit_pageseg_mode: m }); return (await w.recognize(c, {}, { text: true, blocks: true })).data; }, green = (x0, y0, x1, y1) => { let n = 0; for (let Y = Math.max(0, y0 | 0); Y < y1 && Y < c.height; Y += 2) for (let X = Math.max(0, x0 | 0); X < x1 && X < c.width; X += 2) { const i = (Y * c.width + X) * 4; if (col[i + 1] - col[i] > 45 && col[i + 1] - col[i + 2] > 15) n++; } return n > 12; };
+  return { go, green };
+}
+const words = D => (D.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words.map(w => ({ s: w.text, c: w.confidence, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 })))));
+const isReceipt = t => (plain(t).match(/paragon|fiskaln|\bptu\b|\bnip\b|sprzedaz opod|suma pln|do zaplaty|reszta/g) || []).length > 1;
+/* zdjęcie z listą transakcji; pusta lista oznacza, że to coś innego */
+export async function scanList(file) { const v = await look(file, true), D = await v.go('11'), r = shotRows(lines(words(D), v.green)); return { ...r, text: D.text, receipt: isReceipt(D.text) }; }
 export async function scan(file) {
-  const w = await load(), b = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k;
-  const x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = .3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]; x.putImageData(d, 0, 0);
-  return receipt((await w.recognize(c)).data.text);
+  const v = await look(file), D = await v.go('3'), r = receipt(D.text); if (isReceipt(D.text)) return r;
+  const l = await scanList(file); return { ...r, list: !l.receipt && l.rows.length > 1 ? l : null };
 }
